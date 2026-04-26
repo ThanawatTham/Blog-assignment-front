@@ -1,6 +1,12 @@
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from '@/components/ui/card';
 import { Calendar, Eye, MessageSquare } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 type BlogCardProps = {
@@ -27,7 +33,11 @@ export default function BlogCard({
       <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-full">
         <div className="aspect-video w-full overflow-hidden bg-gray-100">
           {coverImage ? (
-            <img src={coverImage} alt={title} className="w-full h-full object-cover" />
+            <Image
+              src={coverImage}
+              alt={title}
+              className="w-full h-full object-cover"
+            />
           ) : (
             <div className="w-full h-full bg-gray-200" />
           )}
