@@ -1,3 +1,3 @@
-export default function Home() {
-  return <>Homepage</>;
+export default function BlogListPage() {
+  return <div>หน้ารวม Blog</div>;
 }
