@@ -1,14 +1,17 @@
 import BlogCard from '@/components/blog/blog-card';
 import Navbar from '@/components/layout/navbar';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { blogService } from '@/lib/api/blog/blog.service';
 
 type Props = {
-  searchParams: Promise<{ search?: string }>;
+  searchParams: Promise<{ search?: string; page?: string }>;
 };
 
 export default async function BlogListPage({ searchParams }: Props) {
-  const { search } = await searchParams;
-  const { data: blogs } = await blogService.findAll({ search });
+  const { search, page } = await searchParams;
+  const currentPage = Number(page) || 1;
+
+  const { data: blogs, meta } = await blogService.findAll({ search, page: currentPage });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -23,6 +26,7 @@ export default async function BlogListPage({ searchParams }: Props) {
             ))}
           </div>
         )}
+        <PaginationBar lastPage={meta.totalPages} />
       </main>
     </div>
   );

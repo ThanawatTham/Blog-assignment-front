@@ -15,6 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRef, useState, useTransition } from 'react';
+
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -28,7 +29,6 @@ type BlogDialogContentProps = {
     slug: string;
     content: string;
     summary: string;
-    coverImage?: string | null;
     images?: string[];
   };
 };
@@ -37,12 +37,9 @@ export function BlogDialogContent({ setOpen, blog }: BlogDialogContentProps) {
   const isEdit = !!blog;
   const [isPending, startTransition] = useTransition();
 
-  const [coverFile, setCoverFile] = useState<File | null>(null);
-  const [coverPreview, setCoverPreview] = useState<string | null>(blog?.coverImage ?? null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>(blog?.images ?? []);
 
-  const coverRef = useRef<HTMLInputElement>(null);
   const imagesRef = useRef<HTMLInputElement>(null);
 
   const {
@@ -59,13 +56,6 @@ export function BlogDialogContent({ setOpen, blog }: BlogDialogContentProps) {
     },
     resolver: zodResolver(blogSchema),
   });
-
-  const onCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCoverFile(file);
-    setCoverPreview(URL.createObjectURL(file));
-  };
 
   const onImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files ?? []);
@@ -90,16 +80,8 @@ export function BlogDialogContent({ setOpen, blog }: BlogDialogContentProps) {
   const onSubmit = (data: BlogInput) => {
     startTransition(async () => {
       const result = isEdit
-        ? await updateBlog(blog.id, {
-            ...data,
-            coverImage: coverFile ?? undefined,
-            images: imageFiles,
-          })
-        : await createBlog({
-            ...data,
-            coverImage: coverFile ?? undefined,
-            images: imageFiles,
-          });
+        ? await updateBlog(blog.id, { ...data, images: imageFiles })
+        : await createBlog({ ...data, images: imageFiles });
 
       if (!result.success) {
         toast.error(result.message);
@@ -119,30 +101,6 @@ export function BlogDialogContent({ setOpen, blog }: BlogDialogContentProps) {
       </DialogHeader>
       <form onSubmit={handleSubmit(onSubmit)}>
         <FieldGroup>
-          <Field className="space-y-2">
-            <FieldLabel>ภาพปก (Cover Image)</FieldLabel>
-            <div
-              className="relative w-full h-40 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden cursor-pointer hover:border-gray-400 transition-colors"
-              onClick={() => coverRef.current?.click()}
-            >
-              {coverPreview ? (
-                <Image src={coverPreview} alt="cover" fill className="object-cover" />
-              ) : (
-                <div className="flex flex-col items-center justify-center h-full text-gray-400 gap-1">
-                  <ImagePlus className="w-8 h-8" />
-                  <span className="text-sm">คลิกเพื่ออัปโหลดภาพปก</span>
-                </div>
-              )}
-            </div>
-            <input
-              ref={coverRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={onCoverChange}
-            />
-          </Field>
-
           <Field className="space-y-2">
             <FieldLabel>
               รูปภาพประกอบ ({imagePreviews.length}/{MAX_IMAGES})
