@@ -1,5 +1,6 @@
 import { BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { logout } from '@/lib/actions/auth.action';
 
 export default function AdminNavbar() {
   return (
@@ -11,7 +12,7 @@ export default function AdminNavbar() {
             <BookOpen className="w-4 h-4" />
             ดูบทความ
           </Button>
-          <Button variant="outline" size="sm">
+          <Button onClick={logout} variant="outline" size="sm">
             ออกจากระบบ
           </Button>
         </div>
