@@ -31,13 +31,9 @@ export default function BlogCard({
   return (
     <Link href={`/${slug}`}>
       <Card className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer h-full">
-        <div className="aspect-video w-full overflow-hidden bg-gray-100">
+        <div className="relative aspect-video w-full overflow-hidden bg-gray-100">
           {coverImage ? (
-            <Image
-              src={coverImage}
-              alt={title}
-              className="w-full h-full object-cover"
-            />
+            <Image src={coverImage} alt={title} fill className="object-cover" />
           ) : (
             <div className="w-full h-full bg-gray-200" />
           )}
