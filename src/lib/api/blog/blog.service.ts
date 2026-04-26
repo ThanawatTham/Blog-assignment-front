@@ -1,5 +1,5 @@
 import { api } from '../client';
-import { Blog, BlogListResponse } from './blog.type';
+import { Blog, BlogDetail, BlogListResponse } from './blog.type';
 
 export const blogService = {
   findAllAdmin: (page?: number) =>
@@ -12,7 +12,7 @@ export const blogService = {
     return api.get<BlogListResponse>(`/blog?${query.toString()}`);
   },
 
-  findOne: (slug: string) => api.get<Blog>(`/blog/${slug}`),
+  findOne: (slug: string) => api.get<BlogDetail>(`/blog/${slug}`),
 
   create: (formData: FormData) => api.post<Blog>('/blog', formData),
 

@@ -1,3 +1,5 @@
+import { Comment } from '../comment/comment.type';
+
 export type Blog = {
   id: string;
   title: string;
@@ -10,6 +12,10 @@ export type Blog = {
   viewCount: number;
   createdAt: string;
   updatedAt: string;
+};
+
+export type BlogDetail = Blog & {
+  comments: Comment[];
 };
 
 export type BlogListResponse = {

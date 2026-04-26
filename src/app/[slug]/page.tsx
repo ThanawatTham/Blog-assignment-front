@@ -1,46 +1,25 @@
 import CommentForm from '@/components/blog/comment-form';
+import ImageCarousel from '@/components/blog/image-carousel';
 import Navbar from '@/components/layout/navbar';
 import { Button } from '@/components/ui/button';
+import { blogService } from '@/lib/api/blog/blog.service';
 import { ArrowLeft, Calendar, Eye, MessageSquare } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
-
-const mockBlog = {
-  id: '1',
-  title: 'เริ่มต้นพัฒนาเว็บแอปพลิเคชันด้วย React และ TypeScript',
-  slug: 'getting-started-react-typescript',
-  content: `React และ TypeScript เป็นคู่หูที่ทรงพลังในการพัฒนาเว็บแอปพลิเคชันสมัยใหม่
-
-TypeScript ช่วยให้โค้ดของเรามีความปลอดภัยด้านประเภทข้อมูล ลดข้อผิดพลาด และทำให้โค้ดอ่านง่ายขึ้น
-ในขณะที่ React ช่วยให้เราสร้าง UI ที่ซับซ้อนได้อย่างมีประสิทธิภาพผ่าน component-based architecture`,
-  coverImage: null,
-  images: [],
-  published: true,
-  viewCount: 121,
-  createdAt: new Date().toISOString(),
-  comments: [
-    {
-      id: '1',
-      senderName: 'สมชาย',
-      content: 'บทความดีมากครับ ขอบคุณ',
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: '2',
-      senderName: 'มาลี',
-      content: 'อ่านแล้วเข้าใจมากขึ้นเลย',
-      createdAt: new Date().toISOString(),
-    },
-  ],
-};
+import { notFound } from 'next/navigation';
 
 export default async function BlogDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  await params;
-  const blog = mockBlog;
+  const { slug } = await params;
+
+  let blog;
+  try {
+    blog = await blogService.findOne(slug);
+  } catch {
+    notFound();
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -52,16 +31,8 @@ export default async function BlogDetailPage({
             ย้อนกลับ
           </Button>
         </Link>
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-200 mb-6">
-          {blog.coverImage && (
-            <Image
-              src={blog.coverImage}
-              alt={blog.title}
-              fill
-              className="object-cover"
-            />
-          )}
-        </div>
+
+        <ImageCarousel images={blog.images} alt={blog.title} />
 
         <h1 className="text-3xl font-bold mb-4">{blog.title}</h1>
         <div className="flex items-center gap-6 text-sm text-gray-500 mb-8">
@@ -78,24 +49,6 @@ export default async function BlogDetailPage({
             <span>{blog.comments.length} ความคิดเห็น</span>
           </div>
         </div>
-
-        {blog.images.length > 0 && (
-          <div className="grid grid-cols-3 gap-2 mb-8">
-            {blog.images.map((img, i) => (
-              <div
-                key={i}
-                className="relative aspect-square overflow-hidden rounded-lg bg-gray-200"
-              >
-                <Image
-                  src={img}
-                  alt={`ภาพ ${i + 1}`}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            ))}
-          </div>
-        )}
 
         <div className="prose max-w-none mb-12 whitespace-pre-line text-gray-800 leading-relaxed">
           {blog.content}

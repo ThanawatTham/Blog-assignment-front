@@ -3,11 +3,13 @@
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { createComment } from '@/lib/actions/comment.action';
 import { commentSchema, CommentInput } from '@/lib/schema/comment.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useTransition } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
 type CommentFormProps = {
   blogId: string;
@@ -20,7 +22,6 @@ export default function CommentForm({ blogId }: CommentFormProps) {
     handleSubmit,
     control,
     reset,
-    setError,
     formState: { errors },
   } = useForm<CommentInput>({
     defaultValues: { senderName: '', content: '' },
@@ -29,8 +30,12 @@ export default function CommentForm({ blogId }: CommentFormProps) {
 
   const onSubmit = (data: CommentInput) => {
     startTransition(async () => {
-      // TODO: connect to action
-      console.log({ blogId, ...data });
+      const result = await createComment(blogId, data);
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+      toast.success('ส่งความคิดเห็นสำเร็จ');
       reset();
     });
   };
