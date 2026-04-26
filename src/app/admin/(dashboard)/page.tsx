@@ -1,60 +1,52 @@
+import CreateBlogButton from '@/components/admin/create-blog-button';
+import DeleteBlogButton from '@/components/admin/delete-blog-button';
+import EditBlogButton from '@/components/admin/edit-blog-button';
+import ToggleBlogButton from '@/components/admin/toggle-blog-button';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Pencil, Trash2 } from 'lucide-react';
+import { blogService } from '@/lib/api/blog/blog.service';
+import Image from 'next/image';
 
-const mockBlogs = [
-  { id: 1, title: 'เริ่มต้นพัฒนาเว็บแอปพลิเคชันด้วย React และ TypeScript', slug: '/getting-started-with-react-typescript', published: true, author: 'สมชาย ใจดี' },
-  { id: 2, title: 'Tailwind CSS: Framework ที่จะเปลี่ยนวิธีการเขียน CSS ของคุณ', slug: '/tailwind-css-game-changer', published: true, author: 'วิชัย รักเรียน' },
-  { id: 3, title: 'สร้าง REST API ด้วย Node.js และ Express อย่างมืออาชีพ', slug: '/professional-rest-api-nodejs', published: false, author: 'ปิยะ โค้คดี' },
-];
+export default async function AdminDashboardPage() {
+  const { data: blogs } = await blogService.findAllAdmin();
 
-export default function AdminDashboardPage() {
   return (
     <div className="max-w-5xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold">Admin Panel</h1>
-        <Button>สร้างบทความใหม่</Button>
+        <CreateBlogButton />
       </div>
 
       <Tabs defaultValue="blogs">
         <TabsList className="mb-6">
           <TabsTrigger value="blogs">จัดการบทความ</TabsTrigger>
-          <TabsTrigger value="comments">
-            จัดการความคิดเห็น
-            <span className="ml-2 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">2</span>
-          </TabsTrigger>
+          <TabsTrigger value="comments">จัดการความคิดเห็น</TabsTrigger>
         </TabsList>
 
         <TabsContent value="blogs">
           <div className="border rounded-xl bg-white">
             <div className="px-6 py-4 border-b">
-              <span className="font-medium text-gray-700">บทความทั้งหมด ({mockBlogs.length})</span>
+              <span className="font-medium text-gray-700">บทความทั้งหมด ({blogs.length})</span>
             </div>
             <div className="divide-y">
-              {mockBlogs.map((blog) => (
+              {blogs.map((blog) => (
                 <div key={blog.id} className="flex items-center gap-4 px-6 py-4">
-                  <div className="w-20 h-16 bg-gray-200 rounded-lg shrink-0" />
+                  <div className="relative w-20 h-16 bg-gray-200 rounded-lg shrink-0 overflow-hidden">
+                    {blog.coverImage && (
+                      <Image src={blog.coverImage} alt={blog.title} fill className="object-cover" />
+                    )}
+                  </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-gray-900 truncate">{blog.title}</p>
                     <p className="text-sm text-gray-400 mb-1">{blog.slug}</p>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={blog.published ? 'default' : 'secondary'}>
-                        {blog.published ? 'เผยแพร่แล้ว' : 'ฉบับร่าง'}
-                      </Badge>
-                      <span className="text-sm text-gray-500">{blog.author}</span>
-                    </div>
+                    <Badge variant={blog.published ? 'default' : 'secondary'}>
+                      {blog.published ? 'เผยแพร่แล้ว' : 'ฉบับร่าง'}
+                    </Badge>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Button variant="outline" size="sm">
-                      {blog.published ? 'ยกเลิก' : 'เผยแพร่'}
-                    </Button>
-                    <Button variant="outline" size="icon">
-                      <Pencil className="w-4 h-4" />
-                    </Button>
-                    <Button variant="destructive" size="icon">
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    <ToggleBlogButton blogId={blog.id} published={blog.published} />
+                    <EditBlogButton blog={blog} />
+                    <DeleteBlogButton blogId={blog.id} title={blog.title} />
                   </div>
                 </div>
               ))}

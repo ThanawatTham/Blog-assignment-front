@@ -1,7 +1,8 @@
+import { Toaster } from '@/components/ui/sonner';
 import { interFont } from '@/styles/font';
+import { cn } from '@/lib/utils';
 import { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import { cn } from '@/lib/utils';
 import '@/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -19,7 +20,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cn('font-sans', inter.variable)}>
-      <body className={` antialiased ${interFont.className}`}>{children}</body>
+      <body className={` antialiased ${interFont.className}`}>
+        {children}
+        <Toaster richColors />
+      </body>
     </html>
   );
 }
